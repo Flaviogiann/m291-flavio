@@ -583,6 +583,33 @@ input { font-family: inherit; }
               );
 }
 
+/* L'affiche du film, par-dessus le dégradé ci-dessus qui lui sert de
+   place réservée puis de repli. Les trois conteneurs d'affiche
+   (.carte__affiche, .ligne__affiche, .fiche__affiche) sont déjà
+   positionés et en overflow: hidden : l'image épouse donc le cadre et
+   ses coins arrondis sans règle de plus.
+   object-fit: cover remplit sans déformer : toutes les affiches ne sont
+   pas exactement en 2/3, et sans lui elles seraient étirées.
+   --z-fond la place sous les surcouches, qui sont en --z-contenu : la
+   pastille, le badge et le titre restent lisibles quel que soit l'ordre
+   dans lequel le JavaScript les ajoute. */
+.affiche-image {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-fond);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: affiche-parait var(--t-normal) var(--courbe) both;
+}
+
+/* L'image ne surgit pas : elle se fond sur le dégradé, qui porte déjà
+   les couleurs du film. Le raccord est donc invisible. */
+@keyframes affiche-parait {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
 
 /* ============================================================================
    HALOS D'AMBIANCE
@@ -1580,7 +1607,8 @@ input { font-family: inherit; }
      doivent rester après celles des deux listes : à spécificité égale,
      c'est la dernière écrite qui gagne. */
   .grille > li,
-  .lignes > .ligne { animation: none; }
+  .lignes > .ligne,
+  .affiche-image { animation: none; }
 }
 
 
@@ -1622,3 +1650,19 @@ input { font-family: inherit; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* ----------------------------------------------------------------------------
+   CRÉDIT DES AFFICHES
+   Discret mais lisible : c'est une mention obligatoire, pas une décoration.
+   -------------------------------------------------------------------------- */
+
+.credit {
+  margin: var(--sp-5) 0 0;
+  color: var(--c-texte-faible);
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.credit a { color: inherit; }

@@ -282,6 +282,34 @@
     element.style.setProperty("--film-c2", film.c2);
   }
 
+  /* L'affiche du film, posée par-dessus le dégradé.
+     Le dégradé n'est pas remplacé, il reste dessous : il sert de place
+     réservée pendant le chargement, puis de repli définitif si le film
+     n'a pas d'affiche ou si l'image ne se charge pas. L'application
+     fonctionne donc exactement comme avant quand data.json n'a aucune
+     URL d'affiche.
+     alt="" parce que l'image est décorative à cet endroit : le titre du
+     film est déjà écrit en texte juste à côté, et le bouton porte son
+     propre aria-label. Une alternative qui répéterait le titre le
+     ferait annoncer deux fois par un lecteur d'écran.
+     Renvoie null, et non un élément vide : l'appelant teste et n'ajoute
+     rien du tout, pour ne pas laisser de <img> sans source. */
+  function imageAffiche(film, chargement) {
+    if (!film.affiche) { return null; }
+
+    const image = creer("img", "affiche-image");
+    image.src = film.affiche;
+    image.alt = "";
+    image.loading = chargement || "lazy";
+    image.decoding = "async";
+
+    /* Une image cassée laisse un cadre vide avec l'icône du navigateur :
+       on l'enlève pour retrouver le dégradé seul. */
+    image.addEventListener("error", function () { image.remove(); });
+
+    return image;
+  }
+
   /* « À regarder » → « a-regarder » : sert de suffixe de classe CSS. */
   function slug(statut) {
     return WL.normaliser(statut).replace(/\s+/g, "-");
@@ -422,6 +450,12 @@
          (sans quoi aspect-ratio ne s'appliquerait pas). */
       const affiche = creer("span", "carte__affiche affiche-lumiere");
       peindre(affiche, film);
+
+      /* L'image d'abord : les surcouches posées ensuite (pastille,
+         badge, titre) sont en --z-contenu et passent donc dessus. */
+      const vignette = imageAffiche(film);
+      if (vignette) { affiche.appendChild(vignette); }
+
       if (statut) { affiche.appendChild(pastille(statut)); }
 
       /* recommande est la seule étiquette qui vaut true ou false.
@@ -615,6 +649,9 @@
       const affiche = creer("span", "ligne__affiche affiche-lumiere");
       peindre(affiche, f);
 
+      const vignette = imageAffiche(f);
+      if (vignette) { affiche.appendChild(vignette); }
+
       const texte = creer("span", "ligne__texte");
       texte.append(
         creer("span", "ligne__titre", f.titre),
@@ -714,6 +751,13 @@
     /* Les deux couleurs du film sont posées sur l'écran : l'affiche
        et la lueur d'ambiance en héritent toutes les deux. */
     peindre(ecrans.fiche, film);
+
+    /* La grande affiche. En « eager » : c'est l'image principale de
+       l'écran, et elle est créée au moment où l'écran s'ouvre, donc il
+       n'y a rien à différer. */
+    vider(el.ficheAffiche);
+    const grandeAffiche = imageAffiche(film, "eager");
+    if (grandeAffiche) { el.ficheAffiche.appendChild(grandeAffiche); }
 
     el.ficheTitre.textContent = film.titre;
     el.ficheRea.textContent = film.realisateur;

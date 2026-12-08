@@ -6,7 +6,7 @@ Les étiquettes de `data.json`, telles qu'elles sont écrites dans le fichier.
 prévenir — le navigateur n'affiche aucune erreur, juste une case vide.
 
 Le catalogue est un tableau de 30 objets. Chaque objet est un film et porte
-exactement ces onze étiquettes.
+exactement ces douze étiquettes.
 
 | Étiquette | Type | Exemple | Ce que c'est |
 | --- | --- | --- | --- |
@@ -21,6 +21,25 @@ exactement ces onze étiquettes.
 | `pitch` | texte | `"Paul Atréides quitte…"` | Deux ou trois phrases. Affiché seulement sur la fiche. |
 | `c1` | texte | `"#6B4A2A"` | Couleur sombre de l'affiche, en hexadécimal. |
 | `c2` | texte | `"#E3B274"` | Couleur claire de l'affiche. Avec `c1`, elle forme le dégradé. |
+| `affiche` | texte | `"https://image.tmdb.org/t/p/w500/…"` | URL de l'affiche du film. Vide tant qu'elle n'a pas été cherchée : la carte montre alors le dégradé, comme avant. Remplie par `outils/affiches.js`. |
+
+## Pourquoi `affiche` est une adresse et non un fichier
+
+Le dépôt n'héberge aucune image d'affiche. L'étiquette contient une URL
+vers le serveur d'images de TMDB, et c'est le navigateur du visiteur qui va
+la chercher là-bas.
+
+Deux raisons. Le dépôt reste léger, d'abord : trente affiches en 500 px de
+large, c'est plusieurs mégaoctets de binaire dans l'historique Git, qui ne
+s'allège jamais. Et le site n'héberge pas lui-même des copies d'affiches,
+qui sont des œuvres protégées : il affiche celles que TMDB sert déjà, ce
+que ses conditions prévoient, avec la mention en bas de l'accueil.
+
+En contrepartie, les affiches ont besoin d'une connexion. Sans réseau, ou
+si TMDB ne répond pas, `app.js` retire l'image et le dégradé de `c1` et
+`c2` reprend sa place. C'est pour ça que ces deux couleurs restent dans le
+catalogue même avec des affiches : elles ne sont pas un brouillon, ce sont
+le repli.
 
 ## Pourquoi pas d'accent dans les noms d'étiquettes
 
@@ -42,6 +61,10 @@ convention du fichier d'exemple du cours, qui écrit `resume` et non
   pas seulement la fiche concernée. Le message du navigateur donne la ligne.
 - **Un tableau vide `[]`** est valide. Ce n'est pas une erreur : c'est l'état
   « vide », qui mérite son propre message.
+- **Une étiquette absente sur une seule fiche** ne casse rien au chargement,
+  mais `controle-json.html` la signale : les trente fiches doivent porter
+  les mêmes douze étiquettes. C'est pourquoi `affiche` est présente partout,
+  vide plutôt qu'absente.
 - **`'` n'est pas `"`** : JSON n'accepte que les guillemets droits doubles.
 
 ## Où est le fichier
