@@ -1807,6 +1807,12 @@ input { font-family: inherit; }
   .entete .onglet {
     flex: 0 0 auto;
     white-space: nowrap;
+
+    /* Les 6 px de côté du téléphone n'ont de sens que parce que les onglets
+       y occupent toute la largeur de l'écran : le texte a de l'air autour
+       de lui même sans marge. Ici chaque onglet est taillé sur son texte,
+       et 6 px le serrent contre les bords de la pastille. */
+    padding: 0 var(--sp-4);
   }
 
   /* --- CE QUI NE DOIT PAS S'ÉTIRER -------------------------------------- */
