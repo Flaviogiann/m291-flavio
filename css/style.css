@@ -331,8 +331,6 @@
   --om-accent:     0 8px 26px rgba(255, 255, 255, .18);
   --om-accent-doux:0 6px 20px rgba(255, 255, 255, .14);
 
-  --om-texte-affiche: 0 2px 12px rgba(0, 0, 0, .50);
-
 
   /* ==========================================================================
     10 · DIMENSIONS & CIBLES TACTILES
@@ -1036,20 +1034,6 @@ input { font-family: inherit; }
   border-radius: var(--r-carte);
   background: var(--v-voile-affiche);
   box-shadow: var(--v-affiche-arete);
-}
-
-.carte__titre {
-  position: absolute;
-  left: var(--sp-3);
-  right: var(--sp-3);
-  bottom: var(--sp-3);
-  z-index: var(--z-contenu);
-  font-size: var(--fs-corps);
-  font-weight: var(--fw-gras);
-  line-height: 1.2;
-  letter-spacing: var(--ls-titre);
-  color: var(--c-sur-verre);
-  text-shadow: var(--om-texte-affiche);
 }
 
 .carte__infos { display: block; padding: var(--sp-2) var(--sp-1) 0; }

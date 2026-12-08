@@ -23,8 +23,7 @@ un vrai bouton — atteignable au clavier et annoncé comme bouton.
 
 | Texte écrit à la main | Étiquette de `data.json` qui le remplace | Élément et classe |
 | --- | --- | --- |
-| `Dune` (sur l'affiche) | `titre` | `span.carte__titre` |
-| `Dune` (sous l'affiche) | `titre` | `span.carte__nom` |
+| `Dune` | `titre` | `span.carte__nom` |
 | `2021` | `date` | `span.carte__sous-titre` |
 | `Science-fiction` | `genre` | `span.carte__sous-titre` |
 | `Coup de cœur` | `recommande` | `span.badge.badge--coeur` |
@@ -32,10 +31,20 @@ un vrai bouton — atteignable au clavier et annoncé comme bouton.
 
 Deux remarques sur ce tableau.
 
-**Le titre apparaît deux fois**, une fois sur l'affiche et une fois en
-dessous. C'est fidèle à la maquette, mais c'est la même étiquette affichée
-deux fois dans la même carte. À trancher : garder, ou ne laisser que
-`carte__nom`.
+**Le titre n'est plus posé sur l'affiche**, alors que la maquette le
+prévoyait. Il y figurait en double, une fois sur l'image et une fois en
+dessous — la même étiquette rendue deux fois dans la même carte.
+
+Tant que l'affiche était un dégradé, ce titre était même l'essentiel de
+ce qu'on voyait. Avec les vraies affiches, il est devenu un texte blanc
+posé sur une image quelconque : le contraste dépend du film, et une
+affiche claire le rendait illisible. Une ombre portée ne suffit pas à
+garantir un contraste, elle ne fait que le rendre acceptable par endroits.
+
+Seul `carte__nom` reste donc, sur le fond sombre de la page où son
+contraste est constant. Les deux pastilles qui restent sur l'affiche,
+elles, portent leur propre fond de verre : leur lisibilité ne dépend pas
+de l'image en dessous.
 
 **`À regarder` n'est pas dans `data.json`**, et c'est volontaire. Le statut
 appartient à l'utilisateur, pas au catalogue : il est enregistré dans le

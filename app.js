@@ -478,8 +478,6 @@
         affiche.appendChild(coeur);
       }
 
-      affiche.appendChild(creer("span", "carte__titre", film.titre));
-
       const infos = creer("span", "carte__infos");
       infos.append(
         creer("span", "carte__nom", film.titre),
