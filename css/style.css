@@ -752,6 +752,25 @@ input { font-family: inherit; }
   border-radius: var(--r-champ);
 }
 
+/* LE FOCUS SE DESSINE SUR LA BARRE, PAS SUR LE CHAMP.
+
+   Un contour épouse toujours la forme de l'élément qui le porte. Le champ
+   est un rectangle sans rayon, la barre une pilule de 25 px : posé sur le
+   champ, le trait traçait donc un rectangle bleu à angles vifs à
+   l'intérieur de la pilule. On le déplace d'un cran vers le parent, qui a
+   le bon galbe.
+
+   :has() permet de lire l'état d'un enfant depuis le parent. Sans lui, il
+   aurait fallu une classe posée en JS sur focus et retirée sur blur.
+
+   Un champ de texte correspond à :focus-visible même au clic de souris :
+   la spécification le veut ainsi, puisqu'on s'apprête à taper. Ce trait se
+   voit donc à la souris comme au clavier. */
+.recherche:has(.recherche__champ:focus-visible) {
+  outline: var(--focus-epaisseur) solid var(--c-focus);
+  outline-offset: var(--focus-ecart);
+}
+
 .recherche__loupe { flex: none; color: var(--c-texte-indice); }
 
 .recherche__champ {
@@ -760,11 +779,19 @@ input { font-family: inherit; }
   height: calc(var(--tap-champ) - 2px);
   background: transparent;
   border: 0;
-  outline: none;
   color: var(--c-titre);
   font-size: var(--fs-input);
   letter-spacing: var(--ls-corps);
 }
+
+/* Un simple outline: none ne suffisait pas, et c'est pour cela que le
+   rectangle bleu restait visible : la règle globale de focus pèse (0,2,0),
+   parce que :is(button, input, [tabindex]) prend la spécificité de son
+   argument le plus lourd, [tabindex]. Une classe seule pèse (0,1,0) et
+   perdait. En ajoutant :focus-visible on égalise à (0,2,0) : c'est alors
+   l'ordre dans la feuille qui tranche, et cette règle est écrite plus bas
+   que la règle globale. */
+.recherche__champ:focus-visible { outline: none; }
 
 /* La croix native du type=search ferait doublon avec notre bouton. */
 .recherche__champ::-webkit-search-cancel-button { display: none; }
