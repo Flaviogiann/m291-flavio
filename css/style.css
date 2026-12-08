@@ -1691,3 +1691,193 @@ input { font-family: inherit; }
 }
 
 .credit a { color: inherit; }
+
+
+/* ============================================================================
+   GRAND ÉCRAN
+
+   Tout ce qui précède décrit l'application sur téléphone : c'est ce que le
+   brief demande, et rien ici ne vient le modifier. Ce bloc est une couche
+   posée par-dessus.
+
+   Deux seuils, et chacun ne fait qu'une chose :
+
+     560 px   le cadre de 430 px tombe. L'application prend toute la
+              fenêtre, sans bande noire sur les côtés, et la grille se met
+              à compter ses colonnes toute seule.
+
+     760 px   mise en page d'ordinateur : le titre et la recherche partagent
+              une ligne, et la fiche film se range en deux colonnes,
+              l'affiche entière à gauche, le texte à droite.
+
+   Il n'y a pas de troisième seuil, et il n'y en aura pas : le nombre de
+   colonnes n'est écrit nulle part. auto-fill en pose autant que la largeur
+   minimale d'une carte le permet — trois vers 760 px, cinq vers 1280, huit
+   sur un 24 pouces, sans une ligne de plus.
+
+   Deux choses sont retenues au passage, parce qu'elles ne gagnent rien à
+   s'étirer : les lignes de la watchlist, et la colonne de texte de la fiche
+   film. Une ligne de texte de 1800 px ne se lit pas.
+
+   Ce qui ne change à aucune largeur : la navigation reste flottante en bas,
+   comme le brief l'impose, et l'application garde sa coquille — en-tête
+   fixe, seule la zone centrale défile. Elle reste une application, et ne
+   devient pas une page web qui défile en entier.
+   ============================================================================ */
+
+@media (min-width: 560px) {
+
+  :root {
+    /* Plus de cadre. .app garde width: 100%, donc elle occupe la fenêtre. */
+    --app-largeur: none;
+
+    /* C'est cette valeur, et non un palier écrit à la main, qui décide du
+       nombre de colonnes de la grille. */
+    --carte-mini:  190px;
+  }
+
+  .grille {
+    grid-template-columns: repeat(auto-fill, minmax(var(--carte-mini), 1fr));
+  }
+}
+
+
+@media (min-width: 760px) {
+
+  :root {
+    --sp-marge:    var(--sp-8);
+    --carte-mini:  200px;
+
+    /* Les halos étaient taillés pour un cadre de 430 px. Ils suivent
+       maintenant la fenêtre, sans jamais redescendre sous leur taille
+       d'origine agrandie. */
+    --halo-taille-1: max(640px, 42vw);
+    --halo-taille-2: max(560px, 36vw);
+    --halo-taille-3: max(600px, 39vw);
+
+    /* Colonne d'affiche de la fiche film. */
+    --fiche-colonne: 300px;
+
+    /* Les deux largeurs qu'on refuse de laisser filer. */
+    --liste-largeur: 760px;
+    --texte-largeur: 680px;
+  }
+
+  /* --- EN-TÊTE — le titre et la recherche partagent une ligne ------------ */
+
+  .entete {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: var(--sp-6);
+    padding-top: var(--sp-8);
+  }
+
+  .titre-ecran { margin-bottom: 0; }
+
+  /* Une pilule de recherche étirée sur toute la fenêtre ne ressemblerait
+     plus à un champ. Elle garde la largeur qu'elle a sur un grand
+     téléphone.
+
+     Largeur en dur, et non min(380px, 100%) : dans une colonne de grille
+     dimensionnée par son contenu, le 100% se mesure sur une largeur qui
+     dépend elle-même de la règle. Le navigateur casse la boucle en
+     traitant le pourcentage comme auto, et la barre retombait alors à la
+     largeur de son texte, 304 px. max-width n'a pas ce défaut : un
+     pourcentage s'y lit comme « aucune limite » tant que la largeur n'est
+     pas connue. */
+  .recherche {
+    width: 380px;
+    max-width: 100%;
+  }
+
+  /* Le rail de genres, lui, reprend toute la largeur sous le titre. Il
+     garde sa marge négative, donc il déborde toujours jusqu'aux bords. */
+  .filtres { grid-column: 1 / -1; }
+
+  /* Les onglets de « Ma Watchlist » sont en flex: 1 — sur téléphone, les
+     trois se partagent la largeur de l'écran à parts égales. Mais flex: 1
+     vaut flex-basis: 0, et dans une colonne de grille dimensionnée par son
+     contenu, une base de 0 fait fondre le rail : il tombait à 192 px et
+     « À regarder » se cassait en deux lignes. Ici chaque onglet reprend
+     donc la largeur de son texte.
+
+     La règle est limitée à l'en-tête : le même .onglet sert au sélecteur
+     de statut de la fiche film, où le partage à parts égales est voulu. */
+  .entete .onglet {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* --- CE QUI NE DOIT PAS S'ÉTIRER -------------------------------------- */
+
+  /* Une ligne de watchlist étalée sur 1800 px laisserait le titre collé à
+     gauche et les boutons très loin à droite, avec un grand vide au milieu. */
+  .liste-compte,
+  .vide,
+  .lignes {
+    max-width: var(--liste-largeur);
+    margin-inline: auto;
+  }
+
+  .credit {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+
+  /* --- NAVIGATION — elle flotte dans plus de vide, elle s'étoffe un peu -- */
+
+  .nav__item { padding: 0 var(--sp-8); }
+
+  /* --- FICHE FILM — l'affiche à gauche, le texte à droite ---------------- */
+
+  /* justify-content centre les deux colonnes horizontalement, align-content
+     les centre verticalement : sans eux, la fiche resterait plaquée dans le
+     coin haut gauche d'une grande fenêtre.
+
+     « safe » est la précaution qui va avec un centrage. Si le contenu venait
+     à dépasser la hauteur disponible, un centrage ordinaire le ferait
+     déborder des deux côtés — et ce qui sort par le haut d'une zone de
+     défilement ne se rattrape pas. « safe » dit au navigateur d'abandonner
+     le centrage dans ce cas et de repartir du haut. */
+  .ecran--fiche .defilement {
+    display: grid;
+    grid-template-columns: var(--fiche-colonne) minmax(0, var(--texte-largeur));
+    justify-content: center;
+    align-content: safe center;
+    align-items: start;
+    column-gap: var(--sp-7);
+    padding: var(--sp-7) var(--sp-marge) var(--sp-reserve-cta);
+  }
+
+  /* Sur téléphone, l'affiche est un bandeau de 56vh rogné à la largeur de
+     l'écran. Ici elle redevient une affiche entière, à son format 2/3.
+     sticky la garde sous les yeux quand le synopsis est long. */
+  .fiche__haut {
+    position: sticky;
+    top: var(--sp-7);
+    height: auto;
+    min-height: 0;
+    aspect-ratio: var(--affiche-ratio);
+    border-radius: var(--r-fiche);
+    overflow: hidden;
+  }
+
+  /* Le fondu faisait mourir le bas de l'affiche sous la carte posée
+     par-dessus. Les deux sont maintenant côte à côte : il n'a plus rien
+     à fondre, et la remontée négative de la carte n'a plus lieu d'être. */
+  .fiche__fondu { display: none; }
+  .fiche__carte { margin: 0; }
+
+  /* La barre d'action se centre, comme la navigation de l'écran d'accueil,
+     et garde une largeur de bouton : étirée sur toute la fenêtre, elle ne
+     ressemblerait plus à un bouton. Elle reste flottante, donc toujours
+     atteignable sans défiler — c'est la règle que le brief pose pour cet
+     écran. */
+  .fiche__barre {
+    left: 50%;
+    right: auto;
+    translate: -50% 0;
+    width: min(420px, 100%);
+  }
+}
