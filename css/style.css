@@ -810,6 +810,20 @@ input { font-family: inherit; }
 
 .filtres::-webkit-scrollbar { display: none; }
 
+/* Glisser pour faire défiler, à la souris.
+   Le curseur n'apparaît que sous un pointeur fin — au doigt il n'y a pas
+   de curseur, et le défilement natif suffit — et seulement quand le rail
+   déborde réellement, classe posée par app.js.
+   À spécificité égale la dernière règle gagne : --saisi est donc écrite
+   après --defilable, pour que la main se ferme pendant le geste. */
+@media (hover: hover) and (pointer: fine) {
+  .filtres--defilable { cursor: grab; }
+  .filtres--saisi { cursor: grabbing; }
+}
+
+/* Sans ça, glisser sur les pilules en sélectionnerait le texte. */
+.filtres--saisi { user-select: none; }
+
 .filtre {
   flex: none;
   min-height: var(--tap-min);

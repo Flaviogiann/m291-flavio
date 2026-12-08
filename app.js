@@ -513,6 +513,8 @@
     });
 
     el.filtres.appendChild(lot);
+
+    majFiltresDefilables();
   }
 
   function rendreRecentes() {
@@ -999,6 +1001,111 @@
   }
 
 
+  /* --- 6.5 · Glisser le rail de genres à la souris ----------- */
+
+  /* Au doigt, on pousse le rail et le navigateur s'en charge. À la souris
+     il n'y a rien : .filtres masque sa barre de défilement, et il ne reste
+     que shift+molette, que personne ne devine.
+     On ne s'occupe donc que de la souris. Au doigt et au stylet, le
+     défilement natif est déjà là avec son inertie et son rebond ; le
+     reprendre à la main ne ferait que l'abîmer. C'est pourquoi rien ici ne
+     touche à touch-action. */
+
+  /* En deçà, c'est un clic qui a tremblé, pas un glissement. */
+  const SEUIL_GLISSEMENT = 5;
+
+  /* Le curseur ne doit promettre un geste que s'il y a de quoi défiler :
+     sur un écran large où les huit genres tiennent, une main ouverte
+     annoncerait un glissement qui ne ferait rien.
+     Appelée par rendreFiltres(), et non au branchement : au démarrage le
+     rail est encore vide quand on branche les écouteurs, et un rail vide
+     ne déborde jamais. */
+  function majFiltresDefilables() {
+    el.filtres.classList.toggle("filtres--defilable",
+      el.filtres.scrollWidth > el.filtres.clientWidth + 1);
+  }
+
+  function brancherGlissementFiltres() {
+    const rail = el.filtres;
+
+    let departX = 0;
+    let departDefilement = 0;
+    let enCours = false;
+    let aGlisse = false;
+
+    window.addEventListener("resize", majFiltresDefilables);
+
+    rail.addEventListener("pointerdown", function (evenement) {
+      if (evenement.pointerType !== "mouse" || evenement.button !== 0) { return; }
+
+      enCours = true;
+      aGlisse = false;
+      departX = evenement.clientX;
+      departDefilement = rail.scrollLeft;
+    });
+
+    rail.addEventListener("pointermove", function (evenement) {
+      if (!enCours) { return; }
+
+      /* Plus aucun bouton enfoncé : le relâchement nous a échappé, par
+         exemple hors de la fenêtre. On termine le geste ici plutôt que de
+         faire défiler le rail au simple passage de la souris. */
+      if (evenement.buttons === 0) { relacher(evenement); return; }
+
+      const ecart = evenement.clientX - departX;
+      if (!aGlisse && Math.abs(ecart) < SEUIL_GLISSEMENT) { return; }
+
+      /* On ne capture le pointeur qu'au moment où le seuil est franchi.
+         Le faire dès le pointerdown enlèverait le clic aux pilules : tout
+         l'événement irait au rail et plus au bouton visé. */
+      if (!aGlisse) {
+        aGlisse = true;
+        rail.classList.add("filtres--saisi");
+        rail.setPointerCapture(evenement.pointerId);
+      }
+
+      rail.scrollLeft = departDefilement - ecart;
+    });
+
+    function relacher(evenement) {
+      if (!enCours) { return; }
+
+      enCours = false;
+      rail.classList.remove("filtres--saisi");
+      if (rail.hasPointerCapture(evenement.pointerId)) {
+        rail.releasePointerCapture(evenement.pointerId);
+      }
+
+      /* aGlisse doit survivre juste assez pour que le clic qui suit le
+         relâchement le voie, puis disparaître. Le navigateur envoie
+         pointerup puis click dans la foulée, avant de passer aux minuteurs :
+         ce setTimeout s'exécute donc après le clic.
+         Sans lui, un glissement relâché hors du rail ne produirait aucun
+         clic, le drapeau resterait levé, et il avalerait plus tard
+         l'activation d'une pilule au clavier. */
+      setTimeout(function () { aGlisse = false; }, 0);
+    }
+
+    /* Sur window, et non sur le rail. Tant que le seuil n'est pas franchi
+       il n'y a pas de capture du pointeur : un relâchement hors du rail ne
+       lui parvient donc jamais. enCours resterait vrai, et la souris ferait
+       ensuite défiler le rail en le survolant, sans bouton enfoncé.
+       Une fois la capture posée, le pointerup passe par le rail puis
+       remonte jusqu'à window : le même écouteur couvre les deux cas. */
+    window.addEventListener("pointerup", relacher);
+    window.addEventListener("pointercancel", relacher);
+
+    /* En phase de capture, donc avant que le clic ne remonte jusqu'à
+       l'écouteur unique posé sur document : un glissement qui se termine
+       sur une pilule ne doit pas changer le genre affiché. */
+    rail.addEventListener("click", function (evenement) {
+      if (!aGlisse) { return; }
+      evenement.preventDefault();
+      evenement.stopPropagation();
+    }, true);
+  }
+
+
   /* ==========================================================
      7 · DÉMARRAGE
 
@@ -1023,6 +1130,7 @@
 
   async function demarrer() {
     brancherClics();
+    brancherGlissementFiltres();
 
     /* 1 · CHARGEMENT — affiché avant d'attendre quoi que ce soit. */
     montrerEtat("chargement");
