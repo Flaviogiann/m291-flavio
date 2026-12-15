@@ -233,7 +233,14 @@
   --fs-micro:   0.6875rem;   /* 11px — libellé de pastille de statut       */
   --fs-petit:   0.8125rem;   /* 13px — année · genre, compteurs, étiquettes*/
   --fs-meta:    0.875rem;    /* 14px — onglets, nombre de films            */
-  --fs-corps:   0.9375rem;   /* 15px — titre de carte, pilules, lignes     */
+  /* 16px. Même valeur que --fs-lead, et c'est voulu : les deux portent
+     du texte courant, et le cours fixe le plancher du texte courant à
+     16 px. Les deux noms restent séparés parce qu'ils ne désignent pas
+     la même chose — l'un les titres et les commandes, l'autre les
+     paragraphes — et qu'ils pourraient diverger à nouveau. 15 px
+     auparavant : un titre de film sous une affiche est ce qu'Emma lit
+     le plus, et elle le lit sur un téléphone, dans le tram. */
+  --fs-corps:   1rem;        /* 16px — titre de carte, pilules, lignes     */
   --fs-lead:    1rem;        /* 16px — synopsis, bouton secondaire         */
   --fs-input:   1.0625rem;   /* 17px — champ de recherche, bouton d'ajout  */
   --fs-h3:      1.375rem;    /* 22px — titre de section (« À l'affiche »)  */
@@ -1716,7 +1723,7 @@ input { font-family: inherit; }
 
 .ajout__intro {
   margin: 6px 0 var(--sp-5);
-  font-size: var(--fs-meta);
+  font-size: var(--fs-lead);
   line-height: 1.5;
   color: var(--c-texte-faible);
   text-wrap: pretty;
@@ -1781,7 +1788,7 @@ input { font-family: inherit; }
   background: var(--c-alerte-fond);
   border: 1px solid var(--c-alerte-bordure);
   color: var(--c-alerte);
-  font-size: var(--fs-meta);
+  font-size: var(--fs-lead);
   line-height: var(--lh-corps);
 }
 
