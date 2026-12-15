@@ -1379,8 +1379,11 @@
     tousLesLieux = tousLesLieux.concat(WL.lireAjouts());
 
     /* On relit la watchlist enregistrée au passage précédent. Si c'est
-       la première visite, on pose quelques films pour que l'application
-       ne soit pas vide — à retirer pour une mise en production. */
+       la première visite, on pose quatre films, un par statut. C'est un
+       choix, pas un reste de mise au point : une watchlist vide au
+       premier passage ne montre ni les onglets, ni les boutons de
+       statut, ni ce à quoi ressemble l'application une fois remplie.
+       Dès qu'une watchlist est enregistrée, elle a toujours la main. */
     const sauvegarde = WL.lire();
 
     etat.statuts = Object.keys(sauvegarde).length
