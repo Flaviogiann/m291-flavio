@@ -8,3 +8,9 @@ desktop.ini
 # Notice du pack de modèles : elle explique comment remplir README.md, UX.md
 # et TESTS.md. Ce n'est pas une pièce du projet.
 LISEZ-MOI.md
+
+# Le modèle de RELEASE.md, gardé à la racine en attendant la dernière séance.
+# Sa place est dans release/, rempli avec la date, l'adresse du site et le
+# hash du dernier commit avant l'heure limite. La barre de tête ne cache que
+# celui de la racine : release/RELEASE.md, lui, sera bien enregistré.
+/RELEASE.md
