@@ -62,7 +62,7 @@ Le reste suit la maquette : trois écrans, navigation basse toujours visible, af
 
 | Élément | Source | Licence |
 | --- | --- | --- |
-| Loupe de la barre de recherche | SVG dessiné à la main dans `index.html` : un cercle et un segment, pas de fichier importé | Aucune licence tierce — travail personnel |
+| Loupe de la barre de recherche | [`icones/loupe.svg`](icones/loupe.svg), dessiné à la main : un cercle et un segment, pas de fichier importé | Aucune licence tierce — travail personnel |
 | Affiches des trente films | [TMDB](https://www.themoviedb.org/), servies par `image.tmdb.org` et jamais copiées dans le dépôt | Usage autorisé par TMDB avec mention de la source. La mention est visible en bas de l'écran d'accueil. Ce produit utilise l'API de TMDB, sans être approuvé ou certifié par TMDB |
 | ←, →, ×, ★, ♥ | Caractères Unicode, pas des images | Sans objet |
 
@@ -139,4 +139,4 @@ Les deux couleurs de chaque film (`c1`, `c2` dans `data.json`) sont choisies à 
 | Recherche UX (`UX.md`) | Fait. Cinq parties, contrastes mesurés |
 | Créativité | Fait. Deux éléments, chacun avec son alternative écartée |
 | Rendu professionnel | 8 sur 8, passés le 15.12.2026 sur l'adresse publiée, à 390 px, console et Réseau ouverts. Le détail est dans [TESTS.md](TESTS.md) |
-| Release | **À faire à la dernière séance.** Les chemins sont déjà vérifiés : `index.html` ne demande que `css/style.css`, `app.js` et `data.json`, tous en relatif — la copie dans `release/` marchera telle quelle |
+| Release | **À faire à la dernière séance.** Les chemins sont déjà vérifiés : `index.html` ne demande que `css/style.css`, `app.js`, `data.json` et `icones/loupe.svg`, tous en relatif — la copie dans `release/` marchera telle quelle. **Les cinq, dossier `icones/` compris**, plus `RELEASE.md` |

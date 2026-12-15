@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 18 18" fill="none">
+  <!--
+    Loupe de la barre de recherche. Dessinée à la main : un cercle et un
+    segment, rien d'importé.
+
+    La couleur est écrite en dur ici. Une icône chargée par une balise img
+    est un document à part : elle ne voit pas le color de la page, donc un
+    stroke="currentColor" y tomberait sur le noir, invisible sur le fond
+    sombre de l'application.
+
+    La valeur ci-dessous est celle de la variable c-texte-indice, dans
+    css/style.css. Les deux vont ensemble : si la variable change, ce
+    fichier aussi.
+
+    Attention en modifiant ce commentaire : un SVG chargé par une balise img
+    est analysé en XML strict, et deux tirets à la suite y sont interdits.
+    C'est pour cela que le nom de la variable est écrit sans ses tirets de
+    tête. Le fichier entier serait rejeté, sans la moindre erreur visible
+    ailleurs que dans une image restée vide.
+  -->
+  <circle cx="7.5" cy="7.5" r="5.5"
+          stroke="rgba(235, 238, 245, .55)" stroke-width="1.8"/>
+  <line x1="11.6" y1="11.6" x2="16" y2="16"
+        stroke="rgba(235, 238, 245, .55)" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

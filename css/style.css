@@ -778,7 +778,11 @@ input { font-family: inherit; }
   outline-offset: var(--focus-ecart);
 }
 
-.recherche__loupe { flex: none; color: var(--c-texte-indice); }
+/* La loupe est maintenant un fichier, icones/loupe.svg, chargé par <img>.
+   Sa couleur ne se règle donc plus ici : une image est un document à part,
+   qui ne voit pas le color de la page. Elle est écrite dans le fichier même,
+   avec la valeur de --c-texte-indice. */
+.recherche__loupe { flex: none; }
 
 .recherche__champ {
   flex: 1;
