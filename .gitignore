@@ -1,0 +1,10 @@
+# Fichiers que le système d'exploitation dépose tout seul dans les dossiers.
+# Le contrôle 8 du rendu professionnel les compte comme des fichiers de
+# brouillon : ils n'ont rien à faire dans le dépôt.
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Notice du pack de modèles : elle explique comment remplir README.md, UX.md
+# et TESTS.md. Ce n'est pas une pièce du projet.
+LISEZ-MOI.md

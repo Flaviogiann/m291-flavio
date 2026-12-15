@@ -4,7 +4,9 @@
 
 Six cas, écrits avant de tester. Ils couvrent les quatre sortes demandées : le cas normal, le cas vide, la limite d'une règle du formulaire, et la saisie bizarre.
 
-Joués le 15.12.2026, sur les fichiers du dépôt servis en `http://localhost`, fenêtre à 390 px de large. Dans « Résultat obtenu », j'écris ce que je vois à l'écran.
+Joués le 15.12.2026 **sur l'adresse publiée du site**, dans une fenêtre dont le stockage local a été vidé — l'application repart donc d'une watchlist neuve, comme en navigation privée. Fenêtre à 390 px de large, console et onglet Réseau ouverts. Dans « Résultat obtenu », j'écris ce que je vois à l'écran.
+
+Pendant les six cas : **aucune erreur dans la console**, et **aucun 404** — `index.html`, `css/style.css`, `app.js` et `data.json` répondent tous 200. Aucun défilement horizontal à 390 px.
 
 | N° | Ce qu'on teste | Étapes | Résultat attendu | Résultat obtenu | OK ? |
 | --- | --- | --- | --- | --- | --- |
@@ -49,7 +51,7 @@ Fiche complète : [tests-utilisateurs.md](Application%20-%20Watchlist/Design/Obs
 
 ## 4. Nouveau test
 
-Les six cas de la partie 1, rejoués le 15.12.2026 après les corrections.
+Les six cas de la partie 1, rejoués le 15.12.2026 sur l'adresse publiée, après les corrections.
 
 | N° | Avant | Après | OK ? |
 | --- | --- | --- | --- |
@@ -61,3 +63,18 @@ Les six cas de la partie 1, rejoués le 15.12.2026 après les corrections.
 | 6 | `CHIHIRO` et `amelie` trouvaient déjà leur film | Identique, la normalisation des accents et de la casse n'a pas changé | OK |
 
 Pas de page `tests.html` : les six cas sont joués à la main.
+
+## Les 8 contrôles du rendu professionnel
+
+Passés le 15.12.2026 sur l'adresse publiée, à 390 px.
+
+| N° | Contrôle | Résultat |
+| --- | --- | --- |
+| 1 | Aucun texte provisoire visible | Oui — aucun `lorem`, `TODO`, `test` ou « à remplir » dans `index.html`, `app.js`, `css/style.css` ni `data.json` |
+| 2 | `<title>` propre et `lang="fr"` | Oui — `<title>Watchlist</title>`, `<html lang="fr">` |
+| 3 | Aucune erreur rouge dans la console | Oui — console vide au chargement et pendant les six cas |
+| 4 | Aucun 404 dans l'onglet Réseau | Oui — les quatre fichiers du site en 200, et les 30 affiches chargées, zéro échec |
+| 5 | Au plus deux fautes d'orthographe | Oui — les textes de `index.html` et les messages de `app.js` ont été relus un par un |
+| 6 | Les trois états se voient | Oui — `montrerEtat()` en gère quatre : chargement, affichée, vide, erreur |
+| 7 | Source et licence de chaque icône et image | Oui — tableau « Sources des icônes » du README : la loupe SVG et les affiches TMDB |
+| 8 | Aucun fichier de brouillon | Oui, **depuis le 15.12** — un `.DS_Store` traînait dans `exercices/`, retiré et bloqué par un `.gitignore` |

@@ -135,8 +135,8 @@ Les deux couleurs de chaque film (`c1`, `c2` dans `data.json`) sont choisies à 
 | Micro-interactions, responsive, SVG | Fait. Cinq micro-interactions, lisible à 390 px sans défilement de côté, une icône SVG |
 | Commits réguliers | Fait. 38 commits, au moins un par semaine depuis le 18.08.2026 |
 | README et journal IA | Fait. Cinq entrées |
-| Tests (`TESTS.md`) | Parties 1, 3 et 4 faites. **Partie 2 : le test croisé de la note 1 est repris ; un second test sur l'adresse publiée reste à faire** |
+| Tests (`TESTS.md`) | Parties 1, 3 et 4 faites : six cas joués sur l'adresse publiée, trois corrections avec leur lien de commit. **Partie 2 : le test croisé de la note 1 est repris ; un second test sur l'adresse publiée reste à faire** |
 | Recherche UX (`UX.md`) | Fait. Cinq parties, contrastes mesurés |
 | Créativité | Fait. Deux éléments, chacun avec son alternative écartée |
-| Rendu professionnel | 7 contrôles sur 8 passés. **Le contrôle « aucun 404 » dépend de TMDB, qui sert les affiches** |
-| Release | **À faire à la dernière séance** |
+| Rendu professionnel | 8 sur 8, passés le 15.12.2026 sur l'adresse publiée, à 390 px, console et Réseau ouverts. Le détail est dans [TESTS.md](TESTS.md) |
+| Release | **À faire à la dernière séance.** Les chemins sont déjà vérifiés : `index.html` ne demande que `css/style.css`, `app.js` et `data.json`, tous en relatif — la copie dans `release/` marchera telle quelle |
