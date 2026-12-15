@@ -110,6 +110,52 @@
 
       <!-- Lignes de films — remplies par app.js -->
       <ul class="lignes verre verre--voile" id="lignes"></ul>
+
+      <!-- ================================================================
+           NOTER UN FILM À LA MAIN
+
+           Le catalogue tient trente films. Emma, elle, note un titre
+           qu'on vient de lui conseiller dans le tram : neuf fois sur dix
+           il n'y est pas. Sans ce formulaire, le titre est perdu — c'est
+           exactement la phrase du brief : « impossible de me rappeler
+           le nom ».
+
+           novalidate coupe la validation du navigateur : ses bulles sont
+           en anglais sur certains systèmes, disparaissent au premier clic
+           et ne se lisent pas au lecteur d'écran. On valide nous-mêmes et
+           on écrit dans #erreurs.
+           ================================================================ -->
+      <form class="ajout verre verre--voile" id="form-ajout" novalidate>
+        <h2 class="ajout__titre">Noter un film qu'on vient de me conseiller</h2>
+        <p class="ajout__intro">
+          Il n'est pas dans le catalogue ? Écrivez-le ici, il rejoint « À regarder ».
+        </p>
+
+        <div class="ajout__champs">
+          <p class="ajout__champ">
+            <label class="ajout__label" for="ajout-titre">Titre</label>
+            <input class="ajout__saisie" id="ajout-titre" name="titre" type="text"
+                   placeholder="Le Parrain" autocomplete="off" maxlength="80">
+          </p>
+
+          <p class="ajout__champ ajout__champ--annee">
+            <label class="ajout__label" for="ajout-annee">Année</label>
+            <input class="ajout__saisie" id="ajout-annee" name="annee" type="text"
+                   inputmode="numeric" placeholder="1972" autocomplete="off" maxlength="4">
+          </p>
+        </div>
+
+        <!-- Les erreurs du formulaire s'écrivent ici, jamais dans un
+             alert() : alert bloque la page, se ferme avant d'être relu,
+             et ne laisse aucune trace à côté du champ fautif.
+             role="alert" les fait annoncer dès qu'elles apparaissent. -->
+        <div class="erreurs" id="erreurs" role="alert" hidden></div>
+
+        <button class="bouton-clair ajout__envoyer" type="submit">
+          Ajouter à ma watchlist
+        </button>
+      </form>
+
     </div>
   </section>
 

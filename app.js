@@ -56,6 +56,14 @@
     SOURCE: "data.json",
     CLE: "wl-glass",
 
+    /* Seconde clé : les films que l'on note à la main. Elle est
+       séparée de CLE à dessein. CLE ne garde que des statuts —
+       « cet identifiant est à regarder » — et suppose que le film
+       existe dans data.json. Un film noté à la main n'y est pas :
+       il faut garder la fiche entière, sinon son identifiant
+       pointerait dans le vide au rechargement suivant. */
+    CLE_AJOUTS: "wl-glass-ajouts",
+
     /* Les trois statuts, dans l'ordre du cycle
        À regarder → En cours → Vu → À regarder */
     statuts: ["À regarder", "En cours", "Vu"],
@@ -160,6 +168,33 @@
       } catch (e) {
         return false;
       }
+    },
+
+    /* Les films notés à la main. On ne fait pas confiance à ce qui
+       sort du stockage : il a pu être écrit par une version plus
+       ancienne, ou modifié à la main dans les outils du navigateur.
+       On ne garde donc que les entrées qui ont au moins un
+       identifiant et un titre. */
+    lireAjouts() {
+      try {
+        const brut = localStorage.getItem(this.CLE_AJOUTS);
+        const valeur = brut ? JSON.parse(brut) : null;
+        if (!Array.isArray(valeur)) { return []; }
+        return valeur.filter(function (f) {
+          return f && typeof f === "object" && f.id && f.titre;
+        });
+      } catch (e) {
+        return [];
+      }
+    },
+
+    ecrireAjouts(liste) {
+      try {
+        localStorage.setItem(this.CLE_AJOUTS, JSON.stringify(liste));
+        return true;
+      } catch (e) {
+        return false;
+      }
     }
   };
 
@@ -234,7 +269,12 @@
     ficheRetirer:  $("fiche-retirer"),
     retour:        $("bouton-retour"),
 
-    toast:         $("toast")
+    toast:         $("toast"),
+
+    formAjout:     $("form-ajout"),
+    ajoutTitre:    $("ajout-titre"),
+    ajoutAnnee:    $("ajout-annee"),
+    erreurs:       $("erreurs")
   };
 
 
@@ -699,25 +739,31 @@
   function rendreTags(film) {
     vider(el.ficheTags);
 
-    const etoile = creer("span", null, "★");
-    etoile.setAttribute("aria-hidden", "true");
-
-    /* « Note : » n'est lu que par les lecteurs d'écran : à l'œil,
-       l'étoile suffit ; à l'oreille, « 8.5 sur 10 » tout seul ne
-       dirait pas de quoi on parle. */
-    const note = creer("span", "tag tag--note");
-    note.append(
-      etoile,
-      creer("span", "u-lecteur", "Note : "),
-      film.note.toFixed(1) + " sur 10"
-    );
-
     el.ficheTags.append(
       creer("span", "tag", String(film.date)),
       creer("span", "tag", film.duree),
-      creer("span", "tag", film.genre),
-      note
+      creer("span", "tag", film.genre)
     );
+
+    /* Un film noté à la main n'a pas de note. Il faut le tester avant
+       d'appeler toFixed() : sur null, la méthode n'existe pas et toute
+       la fiche s'arrêterait là. Pas d'étiquette plutôt qu'une étiquette
+       vide — c'est la règle déjà suivie pour « Coup de cœur ». */
+    if (typeof film.note === "number") {
+      const etoile = creer("span", null, "★");
+      etoile.setAttribute("aria-hidden", "true");
+
+      /* « Note : » n'est lu que par les lecteurs d'écran : à l'œil,
+         l'étoile suffit ; à l'oreille, « 8.5 sur 10 » tout seul ne
+         dirait pas de quoi on parle. */
+      const note = creer("span", "tag tag--note");
+      note.append(
+        etoile,
+        creer("span", "u-lecteur", "Note : "),
+        film.note.toFixed(1) + " sur 10"
+      );
+      el.ficheTags.appendChild(note);
+    }
 
     /* Même étiquette booléenne que sur les cartes, même règle :
        un tag de plus si true, rien si false. */
@@ -1106,6 +1152,186 @@
   }
 
 
+  /* --- 6.6 · Noter un film à la main ------------------------- */
+
+  /* 1895 : première projection publique payante, à Paris. Avant cette
+     date, aucun film à noter. La borne haute suit l'horloge, parce
+     qu'on annonce des films plusieurs années à l'avance — elle ne
+     vieillira donc pas toute seule, contrairement à une année écrite
+     en dur dans le fichier. */
+  const ANNEE_MIN = 1895;
+
+  function anneeMax() { return new Date().getFullYear() + 5; }
+
+  /* Renvoie la liste des fautes, chacune avec le champ visé et sa
+     phrase. Une liste vide veut dire « rien à redire ».
+
+     Les règles s'arrêtent au premier défaut de chaque champ : dire
+     à la fois « il manque le titre » et « le titre est trop court »
+     serait redondant et sonnerait comme deux reproches pour un seul
+     oubli. */
+  function validerAjout(titre, annee) {
+    const fautes = [];
+
+    if (!titre) {
+      fautes.push({ champ: el.ajoutTitre, message: "Il manque le titre du film." });
+    } else if (titre.length < 2) {
+      fautes.push({ champ: el.ajoutTitre, message: "Le titre doit faire au moins deux caractères." });
+    } else {
+      /* Doublon. Deux cas, deux conseils différents : si le film est
+         déjà noté, il n'y a rien à faire ; s'il est au catalogue, la
+         recherche donnera sa fiche complète, affiche et synopsis
+         compris, ce que ce formulaire ne peut pas fabriquer. */
+      const jumeau = tousLesLieux.find(function (f) {
+        return WL.normaliser(f.titre) === WL.normaliser(titre);
+      });
+
+      if (jumeau && etat.statuts[jumeau.id]) {
+        fautes.push({
+          champ: el.ajoutTitre,
+          message: "« " + jumeau.titre + " » est déjà dans votre watchlist."
+        });
+      } else if (jumeau) {
+        fautes.push({
+          champ: el.ajoutTitre,
+          message: "« " + jumeau.titre + " » est déjà au catalogue : "
+                 + "cherchez-le depuis l'accueil pour avoir sa fiche complète."
+        });
+      }
+    }
+
+    if (!annee) {
+      fautes.push({ champ: el.ajoutAnnee, message: "Il manque l'année." });
+    } else if (!/^\d{4}$/.test(annee)) {
+      fautes.push({
+        champ: el.ajoutAnnee,
+        message: "L'année s'écrit avec quatre chiffres, par exemple 1972."
+      });
+    } else if (Number(annee) < ANNEE_MIN || Number(annee) > anneeMax()) {
+      fautes.push({
+        champ: el.ajoutAnnee,
+        message: "L'année doit être comprise entre " + ANNEE_MIN + " et " + anneeMax() + "."
+      });
+    }
+
+    return fautes;
+  }
+
+  /* Écrit les fautes dans #erreurs. Jamais dans un alert() : une
+     fenêtre d'alerte bloque la page, se ferme au premier clic — donc
+     avant d'avoir été relue — et ne laisse rien à côté du champ
+     fautif. Ici le texte reste à l'écran tant qu'il est vrai.
+
+     aria-invalid marque les champs visés : un lecteur d'écran
+     annonce alors « non valide » en arrivant dessus, et la feuille
+     de style leur donne une bordure corail. L'information passe donc
+     par le texte, par la bordure et par l'annonce — jamais par la
+     couleur seule. */
+  function montrerErreurs(fautes) {
+    vider(el.erreurs);
+    [el.ajoutTitre, el.ajoutAnnee].forEach(function (c) {
+      c.removeAttribute("aria-invalid");
+    });
+
+    if (!fautes.length) {
+      montrer(el.erreurs, false);
+      return;
+    }
+
+    const liste = creer("ul", "erreurs__liste");
+    fautes.forEach(function (f) {
+      liste.appendChild(creer("li", null, f.message));
+      if (f.champ) { f.champ.setAttribute("aria-invalid", "true"); }
+    });
+
+    el.erreurs.appendChild(liste);
+    montrer(el.erreurs, true);
+
+    /* Le curseur va au premier champ fautif : sur un téléphone, la
+       personne n'a pas à chercher lequel reprendre. */
+    if (fautes[0].champ) { fautes[0].champ.focus(); }
+
+    /* Puis on ramène le message à l'écran. Il le faut dans cet ordre :
+       donner le focus à un champ le fait défiler vers le haut de la
+       zone visible, ce qui pousse le message juste en dessous — donc
+       derrière la navigation flottante, sur un téléphone. « nearest »
+       remonte du strict nécessaire, sans sauter l'écran entier. */
+    el.erreurs.scrollIntoView({ block: "nearest" });
+  }
+
+  /* La fiche d'un film noté à la main. Elle porte les mêmes étiquettes
+     que celles de data.json, pour que les mêmes fonctions de rendu
+     sachent l'afficher sans rien savoir de son origine.
+
+     Les valeurs manquantes sont dites, pas laissées vides : « Durée
+     inconnue » est une information, un tiret n'en est pas une. */
+  function filmAjoute(titre, annee) {
+    return {
+      id: "ajout-" + Date.now().toString(36),
+      titre: titre,
+      date: Number(annee),
+      genre: "À classer",
+      duree: "Durée inconnue",
+      realisateur: "Non renseigné",
+      note: null,
+      recommande: false,
+      pitch: "Film noté à la main depuis « Ma Watchlist ».",
+      c1: "#3A4152",
+      c2: "#1B1F2A",
+      affiche: ""
+    };
+  }
+
+  function brancherAjout() {
+    el.formAjout.addEventListener("submit", function (evenement) {
+      /* Le formulaire ne part sur aucun serveur : tout se passe ici. */
+      evenement.preventDefault();
+
+      const titre = el.ajoutTitre.value.trim().replace(/\s+/g, " ");
+      const annee = el.ajoutAnnee.value.trim();
+
+      const fautes = validerAjout(titre, annee);
+      montrerErreurs(fautes);
+      if (fautes.length) { return; }
+
+      const film = filmAjoute(titre, annee);
+
+      /* Deux écritures, dans cet ordre : la fiche dans son stockage,
+         puis le statut dans l'autre. Si la seconde échouait — mode
+         privé, quota plein — la fiche resterait orpheline au prochain
+         chargement, mais invisible : rendreListe() ne montre que ce
+         qui a un statut. Rien de cassé à l'écran. */
+      const ajouts = WL.lireAjouts();
+      ajouts.push(film);
+      WL.ecrireAjouts(ajouts);
+
+      tousLesLieux = tousLesLieux.concat([film]);
+      definirStatut(film.id, WL.statuts[0]);
+
+      el.formAjout.reset();
+
+      /* On retourne sur « À regarder » : c'est là que le film vient
+         d'arriver, et le voir atterrir vaut mieux qu'un message qui
+         dit qu'il est quelque part. */
+      etat.filtre = 0;
+      rendreOnglets();
+      rendreFiltres();
+      flash(film.titre + " ajouté à votre watchlist");
+      dessiner();
+      el.ajoutTitre.focus();
+    });
+
+    /* On efface le message dès que la personne corrige. Laisser une
+       erreur affichée sous un champ qu'on vient de réparer, c'est
+       dire quelque chose de faux. */
+    [el.ajoutTitre, el.ajoutAnnee].forEach(function (champ) {
+      champ.addEventListener("input", function () {
+        if (!el.erreurs.hidden) { montrerErreurs([]); }
+      });
+    });
+  }
+
+
   /* ==========================================================
      7 · DÉMARRAGE
 
@@ -1131,6 +1357,7 @@
   async function demarrer() {
     brancherClics();
     brancherGlissementFiltres();
+    brancherAjout();
 
     /* 1 · CHARGEMENT — affiché avant d'attendre quoi que ce soit. */
     montrerEtat("chargement");
@@ -1144,6 +1371,12 @@
       el.grilleCompte.textContent = "";
       return;
     }
+
+    /* Les films notés à la main rejoignent le catalogue en mémoire.
+       Sans eux, les statuts enregistrés garderaient des identifiants
+       que parId() ne retrouverait plus : les films notés à la main
+       disparaîtraient de la watchlist au premier rechargement. */
+    tousLesLieux = tousLesLieux.concat(WL.lireAjouts());
 
     /* On relit la watchlist enregistrée au passage précédent. Si c'est
        la première visite, on pose quelques films pour que l'application

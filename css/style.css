@@ -1693,6 +1693,113 @@ input { font-family: inherit; }
 .credit a { color: inherit; }
 
 
+/* ----------------------------------------------------------------------------
+   NOTER UN FILM À LA MAIN
+   Le seul formulaire de l'application. Ses erreurs s'écrivent dans #erreurs,
+   sous les champs, jamais dans une fenêtre d'alerte.
+   -------------------------------------------------------------------------- */
+
+.ajout {
+  margin: var(--sp-6) 0 0;
+  padding: var(--sp-5);
+  border-radius: 28px;
+}
+
+.ajout__titre {
+  margin: 0;
+  font-size: var(--fs-input);
+  font-weight: var(--fw-demi);
+  letter-spacing: var(--ls-titre);
+  color: var(--c-titre);
+  text-wrap: pretty;
+}
+
+.ajout__intro {
+  margin: 6px 0 var(--sp-5);
+  font-size: var(--fs-meta);
+  line-height: 1.5;
+  color: var(--c-texte-faible);
+  text-wrap: pretty;
+}
+
+/* L'année est un champ court : lui donner la moitié de la ligne serait
+   mentir sur ce qu'on attend. Quatre chiffres tiennent dans 104 px. */
+.ajout__champs {
+  display: flex;
+  gap: var(--sp-3);
+}
+
+.ajout__champ {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ajout__champ--annee { flex: 0 0 104px; }
+
+.ajout__label {
+  font-size: var(--fs-petit);
+  color: var(--c-texte-faible);
+}
+
+.ajout__saisie {
+  width: 100%;
+  min-height: var(--tap-champ);
+  padding: 0 var(--sp-4);
+  border-radius: var(--r-champ);
+  border: var(--v-bordure-largeur) solid rgba(var(--v-teinte-claire), .14);
+  background: var(--c-fond-creux);
+  color: var(--c-titre);
+  font-family: inherit;
+  font-size: var(--fs-input);
+  letter-spacing: var(--ls-corps);
+  transition: border-color var(--t-normal);
+}
+
+/* Le champ fautif se repère de trois façons : sa bordure corail, son
+   nom répété dans le message, et « non valide » annoncé par le lecteur
+   d'écran. Jamais par la couleur seule. */
+.ajout__saisie[aria-invalid="true"] { border-color: var(--c-alerte); }
+
+.ajout__envoyer {
+  width: 100%;
+  margin-top: var(--sp-5);
+}
+
+/* --- Les messages d'erreur ------------------------------------------------ */
+
+/* Même habillage que l'état « erreur » de la grille : dans cette
+   application, un fond corail veut toujours dire « quelque chose
+   n'a pas marché ». */
+.erreurs {
+  margin: var(--sp-4) 0 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-feuille);
+  background: var(--c-alerte-fond);
+  border: 1px solid var(--c-alerte-bordure);
+  color: var(--c-alerte);
+  font-size: var(--fs-meta);
+  line-height: var(--lh-corps);
+}
+
+.erreurs[hidden] { display: none; }
+
+.erreurs__liste {
+  margin: 0;
+  padding-left: 1.15em;
+}
+
+/* Une seule faute : la puce n'a plus rien à distinguer, elle devient
+   du bruit. */
+.erreurs__liste li:only-child {
+  list-style: none;
+  margin-left: -1.15em;
+}
+
+
 /* ============================================================================
    GRAND ÉCRAN
 
@@ -1821,7 +1928,8 @@ input { font-family: inherit; }
      gauche et les boutons très loin à droite, avec un grand vide au milieu. */
   .liste-compte,
   .vide,
-  .lignes {
+  .lignes,
+  .ajout {
     max-width: var(--liste-largeur);
     margin-inline: auto;
   }
